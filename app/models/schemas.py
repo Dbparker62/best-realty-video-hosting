@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
+from typing import Literal, Optional
 
 
 class UserCreate(BaseModel):
@@ -233,6 +233,26 @@ class HomeSaleSubmitIn(QuestionnaireSubmitIn):
     town: str = Field("", max_length=80)
 
 
+class AgentCareerAnswerIn(BaseModel):
+    """One answer: option text in `selected`, or `number`. Skipped questions are left out."""
+
+    question_id: str = Field(..., max_length=50)
+    selected: list[str] = Field(default_factory=list, max_length=20)
+    number: int | None = None
+
+
+class AgentCareerSubmitIn(BaseModel):
+    """Career assessment for licensed agents (recruiting lead)."""
+
+    name: str = Field(..., min_length=1, max_length=100)
+    email: EmailStr
+    phone: str | None = Field(None, max_length=30)
+    answers: list[AgentCareerAnswerIn] = Field(default_factory=list, max_length=50)
+    attribution: LeadAttributionIn | None = None
+    contact_consent: bool
+    contact_consent_text: str | None = Field(None, max_length=600)
+
+
 class ContactMessageIn(BaseModel):
     """Website contact form."""
 
@@ -309,5 +329,37 @@ class HomeSaleSubmitOut(BaseModel):
     negotiation_plan: list[str] = []
     listing_timing: str = ""
     lean: ResultLeanOut | None = None
+    email_sent: bool = False
+    lead_notification_sent: bool = False
+
+
+class AgentCareerQuestionOut(BaseModel):
+    id: str
+    category: str
+    prompt: str
+    kind: Literal["single", "multi", "number"]
+    options: list[str] = []
+    min: int | None = None
+    max: int | None = None
+    placeholder: str | None = None
+
+
+class AgentCareerMetricOut(BaseModel):
+    label: str
+    value: int | None = None
+
+
+class AgentCareerAnswerOut(BaseModel):
+    question: str
+    answer: str
+
+
+class AgentCareerSubmitOut(BaseModel):
+    submission_id: str
+    name: str
+    headline: str
+    metrics: list[AgentCareerMetricOut]
+    insights: list[str]
+    answers: list[AgentCareerAnswerOut]
     email_sent: bool = False
     lead_notification_sent: bool = False

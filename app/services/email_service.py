@@ -8,6 +8,7 @@ from botocore.exceptions import ClientError
 
 from app.config import (
     AWS_REGION,
+    CAREER_CHECKUP_EMAIL_FROM,
     EMAIL_ENABLED,
     EMAIL_FROM,
     SELLER_EMAIL_FROM_NAME,
@@ -462,5 +463,36 @@ def send_home_sale_lead_notification_email(*, report: dict, attribution: dict | 
         subject=templates.home_sale_lead_subject(report=report),
         text_body=templates.home_sale_lead_text(report=report, lead_source=source),
         html_body=templates.home_sale_lead_html(report=report, lead_source=source),
+        reply_to=report["email"],
+    )
+
+
+def send_agent_career_results_email(*, report: dict) -> bool:
+    """Career assessment review to the agent who took it."""
+    support = _support_address()
+    return _send_email(
+        sender_name=SELLER_EMAIL_FROM_NAME,
+        from_address=CAREER_CHECKUP_EMAIL_FROM or SELLER_EMAIL_FROM or None,
+        to_address=report["email"],
+        subject=templates.agent_career_results_subject(),
+        text_body=templates.agent_career_results_text(report=report, support_email=support),
+        html_body=templates.agent_career_results_html(report=report, support_email=support),
+        reply_to=_results_reply_to(),
+    )
+
+
+def send_agent_career_lead_notification_email(*, report: dict, attribution: dict | None = None) -> bool:
+    """Notify staff of a new agent (recruiting) lead. Reply-To is the agent's email."""
+    if not QUESTIONNAIRE_LEAD_EMAILS:
+        logger.info("QUESTIONNAIRE_LEAD_EMAIL unset — skipping agent career lead notification")
+        return False
+    source = lead_source_label(attribution)
+    return _send_email(
+        sender_name=SELLER_EMAIL_FROM_NAME,
+        from_address=CAREER_CHECKUP_EMAIL_FROM or SELLER_EMAIL_FROM or None,
+        to_address=QUESTIONNAIRE_LEAD_EMAILS,
+        subject=templates.agent_career_lead_subject(report=report),
+        text_body=templates.agent_career_lead_text(report=report, lead_source=source),
+        html_body=templates.agent_career_lead_html(report=report, lead_source=source),
         reply_to=report["email"],
     )

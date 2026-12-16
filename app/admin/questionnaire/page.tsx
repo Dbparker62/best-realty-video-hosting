@@ -265,7 +265,8 @@ export default function AdminQuestionnairePage() {
         <CardHeader>
           <CardTitle>Quiz leads</CardTitle>
           <CardDescription>
-            Everyone who finished the Career, Team/Broker, or Home Sale quiz. Download a CSV to
+            Everyone who finished the Career, Team/Broker, or Home Sale quiz, or the Agent Career
+            Assessment. Download a CSV to
             import into Real Geeks (Lead Manager → Import Leads → Bulk Import). Real Geeks skips
             emails it already has, so overlapping downloads won&apos;t create duplicates.
           </CardDescription>
@@ -284,6 +285,7 @@ export default function AdminQuestionnairePage() {
                 <option value="career">Career quiz</option>
                 <option value="leadership">Team/Broker quiz</option>
                 <option value="home_sale">Home Sale quiz (sellers)</option>
+                <option value="agent_career">Career Assessment (agents)</option>
               </select>
             </div>
             <div className="space-y-2">

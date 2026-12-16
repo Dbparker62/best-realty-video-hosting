@@ -54,6 +54,11 @@ SELLER_EMAIL_FROM_NAME = os.getenv("SELLER_EMAIL_FROM_NAME", "Best Realty").stri
 SELLER_FRONTEND_URL = os.getenv(
     "SELLER_FRONTEND_URL", "https://bestrealtynewjersey.org"
 ).rstrip("/")
+# Agent career assessment emails. Unset = the seller mailbox, then EMAIL_FROM.
+CAREER_CHECKUP_EMAIL_FROM = os.getenv("CAREER_CHECKUP_EMAIL_FROM", "").strip()
+CAREER_CHECKUP_URL = os.getenv(
+    "CAREER_CHECKUP_URL", "https://realestatecareercheckup.com"
+).rstrip("/")
 SUPPORT_EMAIL = os.getenv(
     "SUPPORT_EMAIL", "bruceparkerteam@gmail.com"
 ).strip()
@@ -67,7 +72,7 @@ QUESTIONNAIRE_LEAD_EMAILS = [
     addr.strip()
     for addr in os.getenv(
         "QUESTIONNAIRE_LEAD_EMAIL",
-        "bruceparkerteam@gmail.com,btestrealtyhp@gmail.com",
+        "bruceparkerteam@gmail.com,bestrealtyhp@gmail.com",
     ).split(",")
     if "@" in addr
 ]

@@ -43,6 +43,13 @@ def unauthorized(code: str, message: str, details: dict | None = None):
     )
 
 
+def service_unavailable(code: str, message: str, details: dict | None = None):
+    raise HTTPException(
+        status_code=503,
+        detail=_build_error(code, message, details)
+    )
+
+
 def forbidden(code: str, message: str, details: dict | None = None):
     raise HTTPException(
         status_code=403,

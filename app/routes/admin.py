@@ -195,7 +195,7 @@ def admin_delete_questionnaire_question(
 
 @router.get("/admin/questionnaire/submissions")
 def admin_list_questionnaire_submissions(user=Depends(require_admin)):
-    """Leads from all three quizzes, newest first, in one shape for the admin table."""
+    """Leads from every quiz, newest first, in one shape for the admin table."""
     rows = []
     for item in lead_export_service.scan_all_submissions():
         quiz_type = lead_export_service.quiz_type_of(item)
@@ -219,7 +219,7 @@ def admin_list_questionnaire_submissions(user=Depends(require_admin)):
 
 @router.get("/admin/questionnaire/submissions/export")
 def admin_export_questionnaire_submissions(
-    quiz: Literal["career", "leadership", "home_sale"] | None = None,
+    quiz: Literal["career", "leadership", "home_sale", "agent_career"] | None = None,
     since: date | None = None,
     consent_only: bool = False,
     user=Depends(require_admin),

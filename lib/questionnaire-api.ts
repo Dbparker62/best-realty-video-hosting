@@ -63,9 +63,9 @@ export interface QuestionnaireSubmitResult {
   leadNotificationSent: boolean
 }
 
-export type QuizType = "career" | "leadership" | "home_sale"
+export type QuizType = "career" | "leadership" | "home_sale" | "agent_career"
 
-/** One saved quiz lead (any of the three quizzes), as shown in the admin table. */
+/** One saved quiz lead (any quiz), as shown in the admin table. */
 export interface QuestionnaireSubmissionAdmin {
   id: string
   quizType: QuizType

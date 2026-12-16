@@ -53,7 +53,7 @@ try:
 except Exception:  # tz database not installed
     _LOCAL_TZ = _UsEastern()
 
-QUIZ_TYPES = ("career", "leadership", "home_sale")
+QUIZ_TYPES = ("career", "leadership", "home_sale", "agent_career")
 
 QUIZ_INFO = {
     "career": {
@@ -70,6 +70,11 @@ QUIZ_INFO = {
         "quiz": "Home Sale Readiness Quiz",
         "source": "Best Realty - Home Sale Quiz",
         "lead_type": "Seller",
+    },
+    "agent_career": {
+        "quiz": "2027 Agent Career Assessment",
+        "source": "Best Realty - Real Estate Career Checkup",
+        "lead_type": "Agent recruit",
     },
 }
 
@@ -156,6 +161,12 @@ def result_text(item: dict, quiz_type: str) -> str:
         return f"{score}% {label}".strip() if score is not None else label
     if quiz_type == "leadership":
         return str(item.get("outcome_title") or "")
+    if quiz_type == "agent_career":
+        return (
+            f"Open to another brokerage: {item.get('explore_brokerage') or 'Skipped'}; "
+            f"2026 closings: {item.get('closings_2026') or 'Skipped'}; "
+            f"2027 goal: {item.get('goal_closings') or 'Skipped'}"
+        )
     return str(item.get("career_path_title") or item.get("readiness_label") or "")
 
 

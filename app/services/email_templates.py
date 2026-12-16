@@ -7,7 +7,7 @@ Placeholders available per template are listed in each function docstring.
 
 from html import escape
 
-from app.config import FRONTEND_URL, SELLER_FRONTEND_URL
+from app.config import CAREER_CHECKUP_URL, FRONTEND_URL, SELLER_FRONTEND_URL
 
 
 def _e(value: object) -> str:
@@ -812,6 +812,135 @@ def home_sale_lead_html(*, report: dict, lead_source: str) -> str:
   <table style="margin: 16px 0; border-collapse: collapse;">{rows}</table>
   <h3 style="font-size: 16px; color: {BRAND_COLOR};">All answers</h3>
   <table style="border-collapse: collapse; font-size: 14px;">{answers}</table>
+  <p style="font-size: 13px; color: #777;">Reply to this email to contact {_e(report['name'])}.</p>
+</body>
+</html>"""
+
+
+# ---------------------------------------------------------------------------
+# Agent career assessment (results to the agent + staff recruiting lead)
+# ---------------------------------------------------------------------------
+
+BRUCE_PHONE = "908-202-5738"
+BRUCE_PHONE_HREF = "tel:+19082025738"
+AGENT_CAREER_DISCLAIMER = (
+    "This is a self-reflection tool, not a validated prediction of sales or income. "
+    "No brokerage can guarantee production."
+)
+
+
+def _agent_career_metrics(report: dict) -> str:
+    """Answered metrics only, e.g. "2026 closings to date: 5 · 2027 closing goal: 12"."""
+    return " · ".join(f"{m['label']}: {m['value']}" for m in report["metrics"] if m["value"] is not None)
+
+
+def agent_career_results_subject() -> str:
+    return "Your 2027 real estate career assessment"
+
+
+def agent_career_results_text(*, report: dict, support_email: str) -> str:
+    metrics = _agent_career_metrics(report)
+    insights = "\n".join(f"• {i}" for i in report["insights"])
+    return f"""Hi {report['name']},
+
+Thanks for taking the 2027 Career Assessment.
+{CAREER_CHECKUP_URL}
+
+{report['headline']}
+{metrics}
+
+Areas to explore:
+{insights}
+
+Your answers:
+{format_breakdown_text(report['breakdown'])}
+
+Want to talk it through? Call Bruce Parker, Broker-Owner, at {BRUCE_PHONE} or just reply to this email{f" ({support_email})" if support_email else ""}. There is no obligation to change offices.
+
+{AGENT_CAREER_DISCLAIMER}
+
+— Best Realty LLC
+"""
+
+
+def agent_career_results_html(*, report: dict, support_email: str) -> str:
+    return _results_email_html(
+        brand_name="Best Realty LLC",
+        brand_tagline="Highland Park, New Jersey",
+        site_url=CAREER_CHECKUP_URL,
+        logo_url=None,
+        heading="2027 Career Assessment",
+        subheading="Your personal career review",
+        name=report["name"],
+        result_title=report["headline"],
+        summary=_agent_career_metrics(report) or "Here is your personal career review.",
+        roadmap="Areas to explore\n\n" + "\n\n".join(report["insights"]),
+        breakdown_rows_html=format_breakdown_rows_html(report["breakdown"]),
+        cta_url=BRUCE_PHONE_HREF,
+        cta_label=f"Call Bruce: {BRUCE_PHONE}",
+        support_email=support_email,
+        footer_note=(
+            "You're receiving this because you took our career assessment and asked for your results. "
+            + AGENT_CAREER_DISCLAIMER
+        ),
+    )
+
+
+def agent_career_lead_subject(*, report: dict) -> str:
+    return f"New agent lead: {report['name']} · Open to another brokerage: {report['answers']['explore']}"
+
+
+def _agent_career_rows(report: dict, lead_source: str) -> list[tuple[str, str]]:
+    answers = report["answers"]
+    gap = next(m["value"] for m in report["metrics"] if m["label"] == "Additional closings needed")
+    return [
+        ("Agent name", report["name"]),
+        ("Email", report["email"]),
+        ("Phone", report["phone"] or "Not provided"),
+        ("Open to another brokerage", answers["explore"]),
+        ("Would choose current company again", answers["choose_again"]),
+        ("Licensed", answers["licensed"]),
+        ("2026 closings to date", answers["closings_2026"]),
+        ("2027 closing goal", answers["goal_closings"]),
+        ("Additional closings needed", "Not available" if gap is None else str(gap)),
+        ("2027 income goal", answers["goal_income"]),
+        ("Areas to explore", "\n".join(report["insights"])),
+        ("Came from", lead_source),
+    ]
+
+
+def agent_career_lead_text(*, report: dict, lead_source: str) -> str:
+    rows = "\n".join(f"{k}\n{v}\n" for k, v in _agent_career_rows(report, lead_source))
+    return f"""An agent completed the 2027 Career Assessment.
+
+{rows}
+All answers
+{format_breakdown_text(report['breakdown'])}
+
+Reply to this email to contact {report['name']}.
+"""
+
+
+def agent_career_lead_html(*, report: dict, lead_source: str) -> str:
+    rows = ""
+    for key, value in _agent_career_rows(report, lead_source):
+        if key == "Phone" and report["phone"]:
+            cell = _phone_html(report["phone"])
+        elif key == "Email":
+            cell = f'<a href="mailto:{_e(value)}">{_e(value)}</a>'
+        else:
+            cell = _e(value).replace("\n", "<br/>")
+        rows += (
+            f'<tr><td style="padding: 6px 14px 6px 0; vertical-align: top;"><strong>{_e(key)}</strong></td>'
+            f'<td style="padding: 6px 0; vertical-align: top;">{cell}</td></tr>'
+        )
+    return f"""<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.5; color: #111;">
+  <h2 style="color: {BRAND_COLOR};">New Agent Lead: 2027 Career Assessment</h2>
+  <table style="margin: 16px 0; border-collapse: collapse;">{rows}</table>
+  <h3 style="font-size: 16px; color: {BRAND_COLOR};">All answers</h3>
+  <ul style="font-size: 14px;">{format_breakdown_html(report['breakdown'])}</ul>
   <p style="font-size: 13px; color: #777;">Reply to this email to contact {_e(report['name'])}.</p>
 </body>
 </html>"""
