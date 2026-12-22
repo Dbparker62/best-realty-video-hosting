@@ -951,53 +951,47 @@ def agent_career_lead_html(*, report: dict, lead_source: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _continuing_education_courses(report: dict) -> str:
-    return "\n\n".join(f"{c['title']}\n{c['description']}" for c in report["courses"])
+# Kept as a short, plain letter on purpose: a logo, banner, button or sales wording
+# pushes it toward Gmail's Promotions tab.
 
 
 def continuing_education_results_subject() -> str:
-    return "Your continuing education class recommendations"
+    return "Your questionnaire answers"
 
 
 def continuing_education_results_text(*, report: dict, courses_url: str, support_email: str) -> str:
+    courses = "\n\n".join(f"{c['title']}\n{c['description']}" for c in report["courses"])
     return f"""Hi {report['first_name']},
 
-Thanks for completing the {BRAND_NAME} continuing education questionnaire.
+Thanks for filling out our continuing education questionnaire. {report['summary']}
 
-{report['summary']}
+{courses}
 
-{_continuing_education_courses(report)}
+Which one would you like to take first? Reply to this email and we'll go over dates with you.
 
-Your answers:
-{format_breakdown_text(report['breakdown'])}
+There is more about continuing education here: {courses_url}
 
-About continuing education: {courses_url}
-
-Want class dates or have a question? Just reply to this email{f" or write to {support_email}" if support_email else ""}.
-
-— {BRAND_NAME}
+Bruce Parker Team
+{BRAND_NAME}
+{support_email}
 """
 
 
 def continuing_education_results_html(*, report: dict, courses_url: str, support_email: str) -> str:
-    count = len(report["courses"])
-    return _results_email_html(
-        brand_tagline="New Jersey real estate education",
-        heading="Your Course Recommendations",
-        subheading="Continuing Education and Career Development",
-        name=report["first_name"],
-        result_title=f"{count} {'class' if count == 1 else 'classes'} for you",
-        summary=report["summary"],
-        roadmap=_continuing_education_courses(report),
-        breakdown_rows_html=format_breakdown_rows_html(report["breakdown"]),
-        cta_url=courses_url,
-        cta_label="View Continuing Education",
-        support_email=support_email,
-        footer_note=(
-            "You're receiving this because you completed our continuing education questionnaire "
-            "and asked for your recommendations."
-        ),
+    courses = "".join(
+        f"<p><strong>{_e(c['title'])}</strong><br>{_e(c['description'])}</p>" for c in report["courses"]
     )
+    return f"""<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #222;">
+<p>Hi {_e(report['first_name'])},</p>
+<p>Thanks for filling out our continuing education questionnaire. {_e(report['summary'])}</p>
+{courses}
+<p>Which one would you like to take first? Reply to this email and we'll go over dates with you.</p>
+<p>There is more about continuing education <a href="{_e(courses_url)}">on our website</a>.</p>
+<p>Bruce Parker Team<br>{_e(BRAND_NAME)}<br>{_e(support_email)}</p>
+</body>
+</html>"""
 
 
 def continuing_education_lead_subject(*, report: dict) -> str:
