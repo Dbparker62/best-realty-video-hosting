@@ -24,10 +24,11 @@ const SECTIONS: Section[] = [
         <p>We collect information you give us and some information collected automatically:</p>
         <ul className={listClass}>
           <li>
-            <strong>Quiz answers and contact details.</strong> When you take our Career Quiz or Team or
-            Broker Quiz, we collect your answers, first name, email address, phone number (optional),
-            and a record of your agreement to be contacted, including the wording you agreed to and
-            when.
+            <strong>Quiz answers and contact details.</strong> When you take our Career Quiz, Team or
+            Broker Quiz, or Continuing Education questionnaire, we collect your answers, name, email
+            address, phone number (optional), current brokerage (optional, Continuing Education
+            only), and a record of any agreement to be contacted, including the wording you agreed to
+            and when.
           </li>
           <li>
             <strong>Contact form messages.</strong> Your name, email, phone number (optional), and your
@@ -77,9 +78,11 @@ const SECTIONS: Section[] = [
     body: (
       <>
         <p>
-          Before you submit a quiz, you check a box agreeing that {SITE_NAME} may contact you by phone,
-          text message, or email, which may include automated calls or texts. We keep a record of that
-          agreement. Message frequency varies, and message and data rates may apply.
+          Before you submit the Career Quiz or Team or Broker Quiz, you check a box agreeing that{" "}
+          {SITE_NAME} may contact you by phone, text message, or email, which may include automated
+          calls or texts. On the Continuing Education questionnaire, marketing emails and automated
+          marketing texts are separate, optional checkboxes. We keep a record of what you agree to.
+          Message frequency varies, and message and data rates may apply.
         </p>
         <p className="mt-3">
           Reply <strong>STOP</strong> to any text to stop receiving texts, or <strong>HELP</strong> for

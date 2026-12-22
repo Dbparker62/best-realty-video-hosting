@@ -63,7 +63,7 @@ export interface QuestionnaireSubmitResult {
   leadNotificationSent: boolean
 }
 
-export type QuizType = "career" | "leadership" | "home_sale" | "agent_career"
+export type QuizType = "career" | "leadership" | "home_sale" | "agent_career" | "continuing_education"
 
 /** One saved quiz lead (any quiz), as shown in the admin table. */
 export interface QuestionnaireSubmissionAdmin {
@@ -77,6 +77,12 @@ export interface QuestionnaireSubmissionAdmin {
   result: string
   /** true = agreed to be contacted; null = submitted before the checkbox existed. */
   contactConsent: boolean | null
+  /** e.g. "Yes", "Yes (email only)", "Not asked". */
+  consentLabel: string
+  /** Classes the agent is interested in (continuing education only). */
+  tags: string[]
+  /** Google, Meta, YouTube, LinkedIn… (continuing education only). */
+  leadChannel: string
   createdAt: string
 }
 
@@ -330,6 +336,9 @@ export async function getAdminQuestionnaireSubmissions(): Promise<
     town: string
     result: string
     contact_consent?: boolean | null
+    consent_label?: string
+    tags?: string[]
+    lead_channel?: string
     created_at: string
   }[]
   return (data ?? []).map((row) => ({
@@ -342,6 +351,9 @@ export async function getAdminQuestionnaireSubmissions(): Promise<
     town: row.town,
     result: row.result,
     contactConsent: row.contact_consent ?? null,
+    consentLabel: row.consent_label ?? (row.contact_consent ? "Yes" : "Not asked"),
+    tags: row.tags ?? [],
+    leadChannel: row.lead_channel ?? "",
     createdAt: row.created_at,
   }))
 }

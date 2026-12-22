@@ -42,6 +42,10 @@ BROKER_COURSES_URL = os.getenv(
     "https://home.recampus.com/shop/bestschool/real-estate-licensing/state-level"
     "?level=BROKER_LICENSING&licenseType=BRK&orgCode=RE_LIC_NJ&productGroup=RE_WHOLESALE",
 )
+# Continuing education page. Used for the CTA in continuing education results emails.
+CE_COURSES_URL = os.getenv(
+    "CE_COURSES_URL", "https://realestateclassesnj.com/continuing-education/"
+)
 SCHOOL_WEBSITE_URL = os.getenv(
     "SCHOOL_WEBSITE_URL", "https://bestschoolofrealestate.biz"
 ).rstrip("/")

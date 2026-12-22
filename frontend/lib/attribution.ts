@@ -42,6 +42,7 @@ function inferSource(referrer: string | undefined): string | undefined {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : ""
   if (/Instagram/i.test(ua)) return "instagram-app"
   if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "facebook-app"
+  if (/LinkedInApp/i.test(ua)) return "linkedin-app"
   if (/TikTok|musical_ly|Bytedance/i.test(ua)) return "tiktok-app"
   if (!referrer) return undefined
   try {
@@ -49,6 +50,7 @@ function inferSource(referrer: string | undefined): string | undefined {
     if (/(^|\.)instagram\.com$/.test(host)) return "instagram"
     if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook"
     if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) return "youtube"
+    if (/(^|\.)(linkedin\.com|lnkd\.in)$/.test(host)) return "linkedin"
     if (/(^|\.)google\./.test(host)) return "google"
     if (/(^|\.)bing\.com$/.test(host)) return "bing"
     return host

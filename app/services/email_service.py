@@ -9,6 +9,7 @@ from botocore.exceptions import ClientError
 from app.config import (
     AWS_REGION,
     CAREER_CHECKUP_EMAIL_FROM,
+    CE_COURSES_URL,
     EMAIL_ENABLED,
     EMAIL_FROM,
     SELLER_EMAIL_FROM_NAME,
@@ -494,5 +495,35 @@ def send_agent_career_lead_notification_email(*, report: dict, attribution: dict
         subject=templates.agent_career_lead_subject(report=report),
         text_body=templates.agent_career_lead_text(report=report, lead_source=source),
         html_body=templates.agent_career_lead_html(report=report, lead_source=source),
+        reply_to=report["email"],
+    )
+
+
+def send_continuing_education_results_email(*, report: dict) -> bool:
+    """Class recommendations to the agent."""
+    support = _support_address()
+    return _send_email(
+        to_address=report["email"],
+        subject=templates.continuing_education_results_subject(),
+        text_body=templates.continuing_education_results_text(
+            report=report, courses_url=CE_COURSES_URL, support_email=support
+        ),
+        html_body=templates.continuing_education_results_html(
+            report=report, courses_url=CE_COURSES_URL, support_email=support
+        ),
+        reply_to=_results_reply_to(),
+    )
+
+
+def send_continuing_education_lead_notification_email(*, report: dict) -> bool:
+    """Notify staff of a completed questionnaire. Reply-To is the agent's email."""
+    if not QUESTIONNAIRE_LEAD_EMAILS:
+        logger.info("QUESTIONNAIRE_LEAD_EMAIL unset — skipping continuing education lead notification")
+        return False
+    return _send_email(
+        to_address=QUESTIONNAIRE_LEAD_EMAILS,
+        subject=templates.continuing_education_lead_subject(report=report),
+        text_body=templates.continuing_education_lead_text(report=report),
+        html_body=templates.continuing_education_lead_html(report=report),
         reply_to=report["email"],
     )

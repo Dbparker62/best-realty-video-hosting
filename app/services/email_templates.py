@@ -321,7 +321,7 @@ def _results_email_html(
 
 
 def questionnaire_score_subject(*, career_path_title: str) -> str:
-    return f"Your NJ real estate career profile — {career_path_title}"
+    return f"Your license quiz results — {career_path_title}"
 
 
 def questionnaire_score_text(
@@ -336,18 +336,18 @@ def questionnaire_score_text(
 ) -> str:
     return f"""Hi {name},
 
-Thanks for completing the {BRAND_NAME} career assessment.
+Thanks for taking the {BRAND_NAME} license quiz.
 
-{career_path_title}
+Your result: {career_path_title}
 {readiness_label}
 
-Your personalized roadmap:
+Your next steps:
 {roadmap}
 
 Your answers:
 {breakdown_lines}
 
-Next step — view our NJ pre-licensing courses: {courses_url}
+Course details: {courses_url}
 
 Questions? Just reply to this email{f" or write to {support_email}" if support_email else ""}.
 
@@ -369,15 +369,15 @@ def questionnaire_score_html(
     support_email: str,
 ) -> str:
     return _results_email_html(
-        heading="Your NJ Real Estate Career Profile",
-        subheading=BRAND_TAGLINE,
+        heading="Your License Quiz Results",
+        subheading="Should you get your real estate license?",
         name=name,
         result_title=career_path_title,
         summary=readiness_label,
         roadmap=roadmap,
         breakdown_rows_html=breakdown_rows_html,
         cta_url=courses_url,
-        cta_label="View NJ Pre-Licensing Courses",
+        cta_label="View Course Details",
         support_email=support_email,
         footer_note="You're receiving this because you took our career quiz and asked for your results.",
     )
@@ -938,6 +938,120 @@ def agent_career_lead_html(*, report: dict, lead_source: str) -> str:
 <html>
 <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #111;">
   <h2 style="color: {BRAND_COLOR};">New Agent Lead: 2027 Career Assessment</h2>
+  <table style="margin: 16px 0; border-collapse: collapse;">{rows}</table>
+  <h3 style="font-size: 16px; color: {BRAND_COLOR};">All answers</h3>
+  <ul style="font-size: 14px;">{format_breakdown_html(report['breakdown'])}</ul>
+  <p style="font-size: 13px; color: #777;">Reply to this email to contact {_e(report['name'])}.</p>
+</body>
+</html>"""
+
+
+# ---------------------------------------------------------------------------
+# Continuing education questionnaire (recommendations to the agent + staff lead)
+# ---------------------------------------------------------------------------
+
+
+def _continuing_education_courses(report: dict) -> str:
+    return "\n\n".join(f"{c['title']}\n{c['description']}" for c in report["courses"])
+
+
+def continuing_education_results_subject() -> str:
+    return "Your continuing education class recommendations"
+
+
+def continuing_education_results_text(*, report: dict, courses_url: str, support_email: str) -> str:
+    return f"""Hi {report['first_name']},
+
+Thanks for completing the {BRAND_NAME} continuing education questionnaire.
+
+{report['summary']}
+
+{_continuing_education_courses(report)}
+
+Your answers:
+{format_breakdown_text(report['breakdown'])}
+
+About continuing education: {courses_url}
+
+Want class dates or have a question? Just reply to this email{f" or write to {support_email}" if support_email else ""}.
+
+— {BRAND_NAME}
+"""
+
+
+def continuing_education_results_html(*, report: dict, courses_url: str, support_email: str) -> str:
+    count = len(report["courses"])
+    return _results_email_html(
+        brand_tagline="New Jersey real estate education",
+        heading="Your Course Recommendations",
+        subheading="Continuing Education and Career Development",
+        name=report["first_name"],
+        result_title=f"{count} {'class' if count == 1 else 'classes'} for you",
+        summary=report["summary"],
+        roadmap=_continuing_education_courses(report),
+        breakdown_rows_html=format_breakdown_rows_html(report["breakdown"]),
+        cta_url=courses_url,
+        cta_label="View Continuing Education",
+        support_email=support_email,
+        footer_note=(
+            "You're receiving this because you completed our continuing education questionnaire "
+            "and asked for your recommendations."
+        ),
+    )
+
+
+def continuing_education_lead_subject(*, report: dict) -> str:
+    tags = ", ".join(t.removeprefix("CE: ") for t in report["tags"]) or "no class selected"
+    return f"New continuing education lead: {report['name']} · {tags}"
+
+
+def _continuing_education_rows(report: dict) -> list[tuple[str, str]]:
+    answers = report["answers"]
+    return [
+        ("Agent name", report["name"]),
+        ("Email", report["email"]),
+        ("Phone", report["phone"] or "Not provided"),
+        ("Current brokerage", report["brokerage"] or "Not provided"),
+        ("Tags", ", ".join(report["tags"]) or "None"),
+        ("Recommended classes", "\n".join(c["title"] for c in report["courses"])),
+        ("Wants to attend", answers["timing"]),
+        ("Preferred format", answers["format"]),
+        ("CE completed", answers["ce_progress"]),
+        ("Marketing emails OK", "Yes" if report["email_consent"] else "No"),
+        ("Marketing texts OK", "Yes" if report["sms_consent"] else "No"),
+        ("Came from", f"{report['lead_channel']} ({report['lead_source']})"),
+    ]
+
+
+def continuing_education_lead_text(*, report: dict) -> str:
+    rows = "\n".join(f"{k}\n{v}\n" for k, v in _continuing_education_rows(report))
+    return f"""An agent completed the continuing education questionnaire.
+
+{rows}
+All answers
+{format_breakdown_text(report['breakdown'])}
+
+Reply to this email to contact {report['name']}.
+"""
+
+
+def continuing_education_lead_html(*, report: dict) -> str:
+    rows = ""
+    for key, value in _continuing_education_rows(report):
+        if key == "Phone":
+            cell = _phone_html(report["phone"])
+        elif key == "Email":
+            cell = f'<a href="mailto:{_e(value)}">{_e(value)}</a>'
+        else:
+            cell = _e(value).replace("\n", "<br/>")
+        rows += (
+            f'<tr><td style="padding: 6px 14px 6px 0; vertical-align: top;"><strong>{_e(key)}</strong></td>'
+            f'<td style="padding: 6px 0; vertical-align: top;">{cell}</td></tr>'
+        )
+    return f"""<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.5; color: #111;">
+  <h2 style="color: {BRAND_COLOR};">New Agent Lead: Continuing Education</h2>
   <table style="margin: 16px 0; border-collapse: collapse;">{rows}</table>
   <h3 style="font-size: 16px; color: {BRAND_COLOR};">All answers</h3>
   <ul style="font-size: 14px;">{format_breakdown_html(report['breakdown'])}</ul>

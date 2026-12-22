@@ -211,6 +211,9 @@ def admin_list_questionnaire_submissions(user=Depends(require_admin)):
                 "town": item.get("town") or "",
                 "result": lead_export_service.result_text(item, quiz_type),
                 "contact_consent": item.get("contact_consent"),
+                "consent_label": lead_export_service.consent_text(item),
+                "tags": item.get("tags") or [],
+                "lead_channel": item.get("lead_channel") or "",
                 "created_at": item.get("created_at") or "",
             }
         )
@@ -219,7 +222,7 @@ def admin_list_questionnaire_submissions(user=Depends(require_admin)):
 
 @router.get("/admin/questionnaire/submissions/export")
 def admin_export_questionnaire_submissions(
-    quiz: Literal["career", "leadership", "home_sale", "agent_career"] | None = None,
+    quiz: Literal["career", "leadership", "home_sale", "agent_career", "continuing_education"] | None = None,
     since: date | None = None,
     consent_only: bool = False,
     user=Depends(require_admin),

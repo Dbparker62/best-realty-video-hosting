@@ -27,6 +27,10 @@ export const BROKER_COURSES_URL =
   process.env.NEXT_PUBLIC_BROKER_COURSES_URL ??
   "https://home.recampus.com/shop/bestschool/real-estate-licensing/state-level?level=BROKER_LICENSING&licenseType=BRK&orgCode=RE_LIC_NJ&productGroup=RE_WHOLESALE"
 
+/** The school's continuing education page — used by the continuing education questionnaire. */
+export const CE_COURSES_URL =
+  process.env.NEXT_PUBLIC_CE_COURSES_URL ?? "https://realestateclassesnj.com/continuing-education/"
+
 export const CONTACT = {
   phone: "(732) 266-3366",
   phoneHref: "tel:+17322663366",

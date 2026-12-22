@@ -265,8 +265,8 @@ export default function AdminQuestionnairePage() {
         <CardHeader>
           <CardTitle>Quiz leads</CardTitle>
           <CardDescription>
-            Everyone who finished the Career, Team/Broker, or Home Sale quiz, or the Agent Career
-            Assessment. Download a CSV to
+            Everyone who finished the Career, Team/Broker, or Home Sale quiz, the Agent Career
+            Assessment, or the Continuing Education questionnaire. Download a CSV to
             import into Real Geeks (Lead Manager → Import Leads → Bulk Import). Real Geeks skips
             emails it already has, so overlapping downloads won&apos;t create duplicates.
           </CardDescription>
@@ -286,6 +286,7 @@ export default function AdminQuestionnairePage() {
                 <option value="leadership">Team/Broker quiz</option>
                 <option value="home_sale">Home Sale quiz (sellers)</option>
                 <option value="agent_career">Career Assessment (agents)</option>
+                <option value="continuing_education">Continuing Education (agents)</option>
               </select>
             </div>
             <div className="space-y-2">
@@ -336,12 +337,24 @@ export default function AdminQuestionnairePage() {
                     </TableCell>
                     <TableCell>{row.email}</TableCell>
                     <TableCell className="text-sm">{row.phone || "—"}</TableCell>
-                    <TableCell className="text-sm">{row.result || "—"}</TableCell>
+                    <TableCell className="text-sm">
+                      {row.result || "—"}
+                      {row.tags.length > 0 && (
+                        <span className="mt-1 flex flex-wrap gap-1">
+                          {row.tags.map((tag) => (
+                            <Badge key={tag} variant="outline">{tag}</Badge>
+                          ))}
+                        </span>
+                      )}
+                      {row.leadChannel && (
+                        <span className="mt-1 block text-xs text-muted-foreground">From: {row.leadChannel}</span>
+                      )}
+                    </TableCell>
                     <TableCell>
                       {row.contactConsent === true ? (
-                        <Badge variant="secondary">Yes</Badge>
+                        <Badge variant="secondary">{row.consentLabel}</Badge>
                       ) : (
-                        <span className="text-sm text-muted-foreground">Not asked</span>
+                        <span className="text-sm text-muted-foreground">{row.consentLabel}</span>
                       )}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">

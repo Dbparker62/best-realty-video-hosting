@@ -25,3 +25,25 @@ def lead_source_label(attribution: dict | None) -> str:
         return f"{inferred} (no UTM tag)"
 
     return "Direct / unknown"
+
+
+# First match wins, checked against the UTM source, then the referrer guess.
+_CHANNELS = (
+    ("YouTube", ("youtube", "youtu.be", "yt")),
+    ("LinkedIn", ("linkedin", "lnkd")),
+    ("Meta", ("facebook", "instagram", "meta", "fb", "ig")),
+    ("Google", ("google", "adwords", "gads")),
+)
+
+
+def lead_channel(attribution: dict | None) -> str:
+    """Google, Meta, YouTube or LinkedIn; otherwise "Other", or "Direct / unknown"."""
+    a = attribution or {}
+    source = ((a.get("utm_source") or "").strip() or (a.get("inferred_source") or "").strip()).lower()
+    if not source:
+        return "Direct / unknown"
+    for channel, names in _CHANNELS:
+        # Short names must match the whole source ("ig" shouldn't match "digital").
+        if any(source == n or (len(n) > 4 and n in source) for n in names):
+            return channel
+    return "Other"

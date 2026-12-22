@@ -19,6 +19,7 @@ from app.routes.questionnaire import router as questionnaire_router
 from app.routes.contact import router as contact_router
 from app.routes.home_sale_questionnaire import router as home_sale_questionnaire_router
 from app.routes.agent_career import router as agent_career_router
+from app.routes.continuing_education import router as continuing_education_router
 from fastapi.middleware.cors import CORSMiddleware
 logger = logging.getLogger(__name__)
 
@@ -78,6 +79,7 @@ app.include_router(leadership_questionnaire_router)
 app.include_router(contact_router)
 app.include_router(home_sale_questionnaire_router)
 app.include_router(agent_career_router)
+app.include_router(continuing_education_router)
 _cors_origins = [
     "http://localhost:3000",
     "https://www.bestacademyofrealestate.com",

@@ -253,6 +253,31 @@ class AgentCareerSubmitIn(BaseModel):
     contact_consent_text: str | None = Field(None, max_length=600)
 
 
+class ContinuingEducationAnswerIn(BaseModel):
+    """One answer: option ids, and/or written text (open question, or "Other")."""
+
+    question_id: str = Field(..., max_length=50)
+    option_ids: list[str] = Field(default_factory=list, max_length=20)
+    text: str | None = Field(None, max_length=500)
+
+
+class ContinuingEducationSubmitIn(BaseModel):
+    """Continuing education questionnaire (licensed agent lead)."""
+
+    first_name: str = Field(..., min_length=1, max_length=60)
+    last_name: str = Field(..., min_length=1, max_length=60)
+    email: EmailStr
+    phone: str | None = Field(None, max_length=30)
+    brokerage: str | None = Field(None, max_length=120)
+    answers: list[ContinuingEducationAnswerIn] = Field(..., min_length=1, max_length=50)
+    attribution: LeadAttributionIn | None = None
+    # Two optional marketing boxes, with the exact wording shown next to each.
+    email_consent: bool = False
+    email_consent_text: str | None = Field(None, max_length=600)
+    sms_consent: bool = False
+    sms_consent_text: str | None = Field(None, max_length=600)
+
+
 class ContactMessageIn(BaseModel):
     """Website contact form."""
 
@@ -361,5 +386,35 @@ class AgentCareerSubmitOut(BaseModel):
     metrics: list[AgentCareerMetricOut]
     insights: list[str]
     answers: list[AgentCareerAnswerOut]
+    email_sent: bool = False
+    lead_notification_sent: bool = False
+
+
+class ContinuingEducationOptionOut(BaseModel):
+    id: str
+    label: str
+    description: str = ""
+    exclusive: bool = False
+
+
+class ContinuingEducationQuestionOut(BaseModel):
+    id: str
+    prompt: str
+    kind: Literal["single", "multi", "text"]
+    options: list[ContinuingEducationOptionOut] = []
+
+
+class ContinuingEducationCourseOut(BaseModel):
+    id: str
+    title: str
+    description: str
+    reason: str = ""
+
+
+class ContinuingEducationSubmitOut(BaseModel):
+    submission_id: str
+    first_name: str
+    summary: str
+    courses: list[ContinuingEducationCourseOut]
     email_sent: bool = False
     lead_notification_sent: bool = False

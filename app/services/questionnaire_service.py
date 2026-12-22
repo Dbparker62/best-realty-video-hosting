@@ -316,6 +316,24 @@ def readiness_label(career_path: str) -> str:
     return career_path_label(career_path)
 
 
+def results_email_copy(path: str) -> tuple[str, str]:
+    """
+    (summary, next steps) for the quiz taker's results email. The full-time website
+    copy sells the course, which can push the email into Gmail's Promotions tab,
+    so the email states the result and the licensing steps plainly.
+    """
+    if path == "full_time":
+        return (
+            "You have the motivation and timeline to make real estate your primary "
+            "career.",
+            "To get licensed, complete New Jersey's 75-hour pre-licensing course, pass "
+            "the 110-question state exam (70% to pass), and submit your license "
+            "application. With focused study, many students are licensed within "
+            "1–3 months.",
+        )
+    return career_path_label(path), career_path_roadmap(path)
+
+
 def _score_answers(answers: list[dict]) -> dict:
     questions = {q["id"]: q for q in list_all_questions_admin()}
     answered_ids: set[str] = set()
@@ -510,15 +528,16 @@ def submit_questionnaire(
 
     email_sent = False
     if QUESTIONNAIRE_SEND_USER_EMAIL:
+        email_summary, email_roadmap = results_email_copy(scored["career_path"])
         email_sent = send_questionnaire_score_email(
             to_address=email,
             name=name,
-            readiness_label=scored["readiness_label"],
+            readiness_label=email_summary,
             score=scored["score"],
             max_score=scored["max_score"],
             breakdown=scored["breakdown"],
             career_path_title=scored["career_path_title"],
-            roadmap=scored["roadmap"],
+            roadmap=email_roadmap,
         )
     else:
         logger.info(

@@ -53,7 +53,7 @@ try:
 except Exception:  # tz database not installed
     _LOCAL_TZ = _UsEastern()
 
-QUIZ_TYPES = ("career", "leadership", "home_sale", "agent_career")
+QUIZ_TYPES = ("career", "leadership", "home_sale", "agent_career", "continuing_education")
 
 QUIZ_INFO = {
     "career": {
@@ -76,6 +76,11 @@ QUIZ_INFO = {
         "source": "Best Realty - Real Estate Career Checkup",
         "lead_type": "Agent recruit",
     },
+    "continuing_education": {
+        "quiz": "Continuing Education Questionnaire",
+        "source": "Best School of Real Estate - Continuing Education",
+        "lead_type": "Continuing education prospect",
+    },
 }
 
 COLUMNS = [
@@ -92,6 +97,7 @@ COLUMNS = [
     "Consent Date",
     "Quiz",
     "Result",
+    "Tags",
     "Submitted",
     "Important Notes",
 ]
@@ -167,11 +173,18 @@ def result_text(item: dict, quiz_type: str) -> str:
             f"2026 closings: {item.get('closings_2026') or 'Skipped'}; "
             f"2027 goal: {item.get('goal_closings') or 'Skipped'}"
         )
+    if quiz_type == "continuing_education":
+        return "Recommended: " + "; ".join(str(c) for c in item.get("recommended_courses") or [])
     return str(item.get("career_path_title") or item.get("readiness_label") or "")
 
 
-def _consent(item: dict) -> str:
+def consent_text(item: dict) -> str:
     value = item.get("contact_consent")
+    # The continuing education questionnaire asks about email and texts separately.
+    if value is True and "sms_consent" in item and not item["sms_consent"]:
+        return "Yes (email only)"
+    if value is True and "email_consent" in item and not item["email_consent"]:
+        return "Yes (text only)"
     if value is True:
         return "Yes"
     if value is False:
@@ -188,10 +201,13 @@ def _notes(item: dict, quiz_type: str) -> str:
         priorities = item.get("priorities") or []
         if priorities:
             lines.append("Top priorities: " + "; ".join(str(p) for p in priorities[:5]))
+    if item.get("brokerage"):
+        lines.append(f"Current brokerage: {item['brokerage']}")
     for qa in item.get("answer_summary") or []:
         lines.append(f"Q: {qa.get('question', '')} A: {qa.get('answer', '')}")
     if item.get("lead_source"):
-        lines.append(f"Came from: {item['lead_source']}")
+        channel = f"{item['lead_channel']} - " if item.get("lead_channel") else ""
+        lines.append(f"Came from: {channel}{item['lead_source']}")
     if item.get("contact_consent_text"):
         lines.append(f"Agreed to: {item['contact_consent_text']}")
     return "\n".join(lines)
@@ -216,10 +232,11 @@ def _row(item: dict) -> list[str]:
         str(item.get("town") or ""),
         _county(item),
         "NJ" if quiz_type == "home_sale" and (item.get("town") or item.get("county")) else "",
-        _consent(item),
+        consent_text(item),
         _local_time(item.get("contact_consent_at")),
         info["quiz"],
         result_text(item, quiz_type),
+        ", ".join(str(t) for t in item.get("tags") or []),
         _local_time(item.get("created_at")),
         _notes(item, quiz_type),
     ]
